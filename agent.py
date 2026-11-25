@@ -120,6 +120,7 @@ def train():
             agent.Train_long_memory()
             if score>Record:
                 Record=score
+                agent.model.save()
 
             print(f"Games: {agent.n_games} score: {score} record: {Record}")
 
