@@ -3,6 +3,7 @@ import numpy as np
 import random
 from collections import deque
 from snake_game import SnakeGameAI,Direction,Point
+from model import Linear_Qnet,QTrainer
 
 MAX_MEMORY=100_000
 BATCH_SIZE=1000
@@ -13,9 +14,9 @@ class Agent:
         self.n_games=0
         self.memory=deque(maxlen=MAX_MEMORY)
         self.epsilon=0 #the randomness,the ratio of exploring for new methods and repeating the same tasks 
-        self.gamma=0  #the discount rate
-        self.model=None
-        self.Trainer=None
+        self.gamma=0.9  #the discount rate
+        self.model=Linear_Qnet(11,256,3)
+        self.Trainer=QTrainer(self.model,lr=LR,gamma=self.gamma)
     def Game_State(self,game):
         head=game.snake[0]
 
@@ -84,7 +85,7 @@ class Agent:
             Final_move[move]=1
         else:
             state0=torch.tensor(state,dtype=torch.float)
-            prediction=self.model.pridect(state0)
+            prediction=self.model(state0)
             move=torch.argmax(prediction).item()
             Final_move[move]=1
         return Final_move
